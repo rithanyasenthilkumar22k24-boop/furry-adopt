@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/dog.dart';
 import '../services/dog_service.dart';
 import '../widgets/dog_card.dart';
+import 'dog_details_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -75,45 +76,13 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _showDogPreview(Dog dog) {
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (context) {
-        final theme = Theme.of(context);
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(24, 0, 24, 28),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                '${dog.name} — ${dog.breed}',
-                style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                '${dog.age} • ${dog.gender} • ${dog.size} • ${dog.location} • ${dog.isAvailable ? 'Available' : 'Adopted'}',
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: 14),
-              Text(dog.description, style: theme.textTheme.bodyLarge),
-              const SizedBox(height: 20),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: dog.isAvailable ? () => Navigator.of(context).pop() : null,
-                  icon: const Icon(Icons.pets_rounded),
-                  label: Text(
-                    dog.isAvailable ? 'Request to Adopt ${dog.name}' : 'Already Adopted',
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => DogDetailsScreen(
+          dog: dog,
+          onToggleFavorite: _toggleFavorite,
+        ),
+      ),
     );
   }
 

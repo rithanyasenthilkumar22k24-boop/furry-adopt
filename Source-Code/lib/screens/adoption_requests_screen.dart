@@ -3,10 +3,40 @@ import 'package:material_ui/material_ui.dart';
 import '../services/adoption_service.dart';
 import 'adoption_application_screen.dart';
 
-class AdoptionRequestsScreen extends StatelessWidget {
+class AdoptionRequestsScreen extends StatefulWidget {
   const AdoptionRequestsScreen({super.key, this.showAppBar = false});
 
   final bool showAppBar;
+
+  @override
+  State<AdoptionRequestsScreen> createState() => _AdoptionRequestsScreenState();
+}
+
+class _AdoptionRequestsScreenState extends State<AdoptionRequestsScreen> {
+  static const _statuses = ['All', 'Pending', 'Approved', 'Rejected'];
+  String _selectedStatus = 'All';
+
+  Color _statusColor(String status, ColorScheme scheme) {
+    switch (status) {
+      case 'Approved':
+        return Colors.green.withValues(alpha: 0.16);
+      case 'Rejected':
+        return scheme.errorContainer;
+      default:
+        return scheme.secondaryContainer;
+    }
+  }
+
+  Color _statusTextColor(String status, ColorScheme scheme) {
+    switch (status) {
+      case 'Approved':
+        return Colors.green.shade800;
+      case 'Rejected':
+        return scheme.onErrorContainer;
+      default:
+        return scheme.onSecondaryContainer;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -17,7 +47,9 @@ class AdoptionRequestsScreen extends StatelessWidget {
     final body = ListenableBuilder(
       listenable: service,
       builder: (context, _) {
-        final requests = service.applications;
+        final requests = _selectedStatus == 'All'
+            ? service.applications
+            : service.applications.where((r) => r.status == _selectedStatus).toList();
 
         return ListView(
           padding: const EdgeInsets.all(20),
@@ -34,7 +66,7 @@ class AdoptionRequestsScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Track submitted adoption applications.',
+                        'Track request IDs, statuses and history.',
                         style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
                       ),
                     ],
@@ -49,18 +81,35 @@ class AdoptionRequestsScreen extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 14),
+            SizedBox(
+              height: 40,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: _statuses.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 8),
+                itemBuilder: (context, index) {
+                  final status = _statuses[index];
+                  return ChoiceChip(
+                    label: Text(status),
+                    selected: _selectedStatus == status,
+                    onSelected: (_) => setState(() => _selectedStatus = status),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 16),
             if (requests.isEmpty)
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: 40),
-                child: Center(child: Text('No adoption requests submitted yet.')),
+                child: Center(child: Text('No requests match this status.')),
               )
             else
               ...requests.map(
                 (req) => Card(
                   margin: const EdgeInsets.only(bottom: 12),
                   child: ListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                     leading: CircleAvatar(
                       backgroundColor: scheme.primaryContainer,
                       child: Icon(Icons.pets_rounded, color: scheme.primary),
@@ -69,11 +118,18 @@ class AdoptionRequestsScreen extends StatelessWidget {
                       '${req.dogName} (${req.dogBreed})',
                       style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
-                    subtitle: Text('${req.applicantName} • ${req.livingEnvironment}'),
+                    subtitle: Text(
+                      'ID: ${req.id} • ${req.applicantName}\n${req.livingEnvironment}',
+                    ),
+                    isThreeLine: true,
                     trailing: Chip(
                       label: Text(req.status),
-                      backgroundColor: scheme.secondaryContainer,
-                      labelStyle: TextStyle(color: scheme.onSecondaryContainer, fontSize: 12),
+                      backgroundColor: _statusColor(req.status, scheme),
+                      labelStyle: TextStyle(
+                        color: _statusTextColor(req.status, scheme),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ),
@@ -83,7 +139,7 @@ class AdoptionRequestsScreen extends StatelessWidget {
       },
     );
 
-    if (showAppBar) {
+    if (widget.showAppBar) {
       return Scaffold(
         appBar: AppBar(title: const Text('Adoption Requests')),
         body: body,

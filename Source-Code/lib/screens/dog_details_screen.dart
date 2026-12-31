@@ -130,7 +130,7 @@ class _DogDetailsScreenState extends State<DogDetailsScreen> {
                           ? Image.network(
                               slides[index],
                               fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => _PlaceholderSlide(label: slides[index]),
+                              errorBuilder: (_, _, _) => _PlaceholderSlide(label: slides[index]),
                             )
                           : _PlaceholderSlide(label: slides[index]),
                     );

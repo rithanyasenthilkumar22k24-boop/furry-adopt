@@ -46,7 +46,7 @@ class DogCard extends StatelessWidget {
                     Image.network(
                       dog.imageUrl!,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Center(
+                      errorBuilder: (_, _, _) => Center(
                         child: Icon(
                           Icons.pets_rounded,
                           size: 64,

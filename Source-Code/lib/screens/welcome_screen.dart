@@ -1,9 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 
 class WelcomeScreen extends StatelessWidget {
-  const WelcomeScreen({super.key, required this.onGetStarted});
+  const WelcomeScreen({
+    super.key,
+    required this.onGetStarted,
+    this.onLogin,
+    this.onRegister,
+  });
 
   final VoidCallback onGetStarted;
+  final VoidCallback? onLogin;
+  final VoidCallback? onRegister;
 
   @override
   Widget build(BuildContext context) {
@@ -121,6 +128,27 @@ class WelcomeScreen extends StatelessWidget {
                     label: const Text('Explore Dogs'),
                   ),
                 ),
+                if (onLogin != null || onRegister != null) ...[
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 8,
+                    children: [
+                      if (onLogin != null)
+                        OutlinedButton.icon(
+                          onPressed: onLogin,
+                          icon: const Icon(Icons.login_rounded, size: 18),
+                          label: const Text('Login'),
+                        ),
+                      if (onRegister != null)
+                        TextButton.icon(
+                          onPressed: onRegister,
+                          icon: const Icon(Icons.person_add_outlined, size: 18),
+                          label: const Text('Register'),
+                        ),
+                    ],
+                  ),
+                ],
               ],
             );
 

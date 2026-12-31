@@ -1,14 +1,27 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../auth/services/auth_service.dart';
 import '../routes/app_routes.dart';
 
-class ProfileScreen extends StatelessWidget {
+class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  Future<void> _logout() async {
+    await AuthService.instance.signOut();
+    if (!mounted) return;
+    Navigator.of(context).pushNamedAndRemoveUntil(AppRoutes.welcome, (_) => false);
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final user = AuthService.instance.currentUser;
 
     return SafeArea(
       child: ListView(
@@ -30,12 +43,12 @@ class ProfileScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Guest Adopter',
+                          user?.fullName ?? 'Guest Adopter',
                           style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Sign in to sync your saved dogs',
+                          user?.email ?? 'Sign in to sync your saved dogs',
                           style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
                         ),
                       ],
@@ -46,18 +59,20 @@ class ProfileScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 20),
-          _MenuTile(
-            icon: Icons.login_rounded,
-            title: 'Login',
-            subtitle: 'Sign in with your account',
-            onTap: () => Navigator.of(context).pushNamed(AppRoutes.login),
-          ),
-          _MenuTile(
-            icon: Icons.person_add_outlined,
-            title: 'Registration',
-            subtitle: 'Create a new FurryAdopt account',
-            onTap: () => Navigator.of(context).pushNamed(AppRoutes.register),
-          ),
+          if (user == null) ...[
+            _MenuTile(
+              icon: Icons.login_rounded,
+              title: 'Login',
+              subtitle: 'Sign in with your account',
+              onTap: () => Navigator.of(context).pushNamed(AppRoutes.login),
+            ),
+            _MenuTile(
+              icon: Icons.person_add_outlined,
+              title: 'Registration',
+              subtitle: 'Create a new FurryAdopt account',
+              onTap: () => Navigator.of(context).pushNamed(AppRoutes.register),
+            ),
+          ],
           _MenuTile(
             icon: Icons.explore_outlined,
             title: 'Explore Dogs',
@@ -90,10 +105,9 @@ class ProfileScreen extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           OutlinedButton.icon(
-            onPressed: () =>
-                Navigator.of(context).pushNamedAndRemoveUntil(AppRoutes.welcome, (_) => false),
+            onPressed: _logout,
             icon: const Icon(Icons.logout_rounded),
-            label: const Text('Back to Welcome'),
+            label: Text(user == null ? 'Back to Welcome' : 'Logout'),
           ),
         ],
       ),

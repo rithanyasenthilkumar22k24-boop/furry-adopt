@@ -1,7 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../auth/services/auth_service.dart';
+import '../models/user_profile.dart';
 import '../routes/app_routes.dart';
+import '../services/user_profile_service.dart';
+import 'edit_profile_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -17,11 +20,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
     Navigator.of(context).pushNamedAndRemoveUntil(AppRoutes.welcome, (_) => false);
   }
 
+  Future<void> _openEditProfile(UserProfile profile) async {
+    final updated = await Navigator.of(context).push<UserProfile>(
+      MaterialPageRoute<UserProfile>(
+        builder: (_) => EditProfileScreen(profile: profile),
+      ),
+    );
+    if (updated != null && mounted) {
+      setState(() {});
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final user = AuthService.instance.currentUser;
+    final profile = UserProfileService.instance.getProfile(
+      uid: user?.uid ?? 'guest',
+      fallbackName: user?.fullName ?? 'Guest Adopter',
+      fallbackEmail: user?.email ?? '',
+      fallbackPhone: user?.phoneNumber ?? '',
+    );
 
     return SafeArea(
       child: ListView(
@@ -30,30 +50,71 @@ class _ProfileScreenState extends State<ProfileScreen> {
           Card(
             child: Padding(
               padding: const EdgeInsets.all(20),
-              child: Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  CircleAvatar(
-                    radius: 32,
-                    backgroundColor: scheme.primaryContainer,
-                    child: Icon(Icons.person_rounded, size: 32, color: scheme.primary),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          user?.fullName ?? 'Guest Adopter',
-                          style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                  Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 34,
+                        backgroundColor: scheme.primaryContainer,
+                        backgroundImage: (profile.photoUrl != null && profile.photoUrl!.isNotEmpty)
+                            ? NetworkImage(profile.photoUrl!)
+                            : null,
+                        child: (profile.photoUrl == null || profile.photoUrl!.isEmpty)
+                            ? Icon(Icons.person_rounded, size: 34, color: scheme.primary)
+                            : null,
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              profile.fullName,
+                              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              profile.email.isEmpty
+                                  ? 'Sign in to sync your saved dogs'
+                                  : profile.email,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: scheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          user?.email ?? 'Sign in to sync your saved dogs',
-                          style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
-                        ),
-                      ],
-                    ),
+                      ),
+                      IconButton.outlined(
+                        onPressed: () => _openEditProfile(profile),
+                        icon: const Icon(Icons.edit_outlined, size: 20),
+                        tooltip: 'Edit Profile',
+                      ),
+                    ],
                   ),
+                  if (profile.phoneNumber.isNotEmpty || profile.address.isNotEmpty) ...[
+                    const Divider(height: 24),
+                    if (profile.phoneNumber.isNotEmpty)
+                      Row(
+                        children: [
+                          Icon(Icons.phone_outlined, size: 16, color: scheme.primary),
+                          const SizedBox(width: 8),
+                          Text(profile.phoneNumber, style: theme.textTheme.bodyMedium),
+                        ],
+                      ),
+                    if (profile.address.isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(Icons.location_on_outlined, size: 16, color: scheme.primary),
+                          const SizedBox(width: 8),
+                          Expanded(child: Text(profile.address, style: theme.textTheme.bodyMedium)),
+                        ],
+                      ),
+                    ],
+                  ],
                 ],
               ),
             ),

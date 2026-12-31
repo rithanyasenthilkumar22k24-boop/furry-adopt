@@ -40,41 +40,49 @@ class DogCard extends StatelessWidget {
                 ),
               ),
               child: Stack(
+                fit: StackFit.expand,
                 children: [
-                  Center(
-                    child: Icon(
-                      Icons.pets_rounded,
-                      size: 64,
-                      color: Colors.white.withValues(alpha: 0.92),
-                    ),
-                  ),
-                  if (dog.isVaccinated)
-                    Positioned(
-                      top: 12,
-                      left: 12,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.25),
-                          borderRadius: BorderRadius.circular(20),
+                  if (dog.imageUrl != null && dog.imageUrl!.isNotEmpty)
+                    Image.network(
+                      dog.imageUrl!,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Center(
+                        child: Icon(
+                          Icons.pets_rounded,
+                          size: 64,
+                          color: Colors.white.withValues(alpha: 0.92),
                         ),
-                        child: const Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.verified_rounded, size: 14, color: Colors.white),
-                            SizedBox(width: 4),
-                            Text(
-                              'Vaccinated',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
+                      ),
+                    )
+                  else
+                    Center(
+                      child: Icon(
+                        Icons.pets_rounded,
+                        size: 64,
+                        color: Colors.white.withValues(alpha: 0.92),
+                      ),
+                    ),
+                  Positioned(
+                    top: 12,
+                    left: 12,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: dog.isAvailable
+                            ? Colors.green.withValues(alpha: 0.85)
+                            : Colors.black54,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        dog.isAvailable ? 'Available' : 'Adopted',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
+                  ),
                   Positioned(
                     top: 8,
                     right: 8,

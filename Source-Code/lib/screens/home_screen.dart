@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/dog.dart';
+import '../services/dog_service.dart';
 import '../widgets/dog_card.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -14,9 +15,38 @@ class _HomeScreenState extends State<HomeScreen> {
   static const _filters = ['All', 'Puppy', 'Small', 'Medium', 'Large'];
 
   final TextEditingController _searchController = TextEditingController();
-  List<Dog> _dogs = List<Dog>.of(sampleDogs);
+  List<Dog> _dogs = [];
+  bool _isLoading = true;
+  String? _loadError;
   String _selectedFilter = 'All';
   String _query = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadDogs();
+  }
+
+  Future<void> _loadDogs() async {
+    setState(() {
+      _isLoading = true;
+      _loadError = null;
+    });
+    try {
+      final dogs = await DogService.instance.fetchDogs();
+      if (!mounted) return;
+      setState(() {
+        _dogs = List<Dog>.of(dogs);
+        _isLoading = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _loadError = 'Could not load dog listings. Please try again.';
+        _isLoading = false;
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -62,7 +92,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: 6),
               Text(
-                '${dog.age} • ${dog.gender} • ${dog.size} • ${dog.location}',
+                '${dog.age} • ${dog.gender} • ${dog.size} • ${dog.location} • ${dog.isAvailable ? 'Available' : 'Adopted'}',
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
@@ -73,9 +103,11 @@ class _HomeScreenState extends State<HomeScreen> {
               SizedBox(
                 width: double.infinity,
                 child: FilledButton.icon(
-                  onPressed: () => Navigator.of(context).pop(),
+                  onPressed: dog.isAvailable ? () => Navigator.of(context).pop() : null,
                   icon: const Icon(Icons.pets_rounded),
-                  label: Text('Request to Adopt ${dog.name}'),
+                  label: Text(
+                    dog.isAvailable ? 'Request to Adopt ${dog.name}' : 'Already Adopted',
+                  ),
                 ),
               ),
             ],
@@ -138,9 +170,9 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                           ),
                           IconButton(
-                            onPressed: () {},
-                            icon: const Icon(Icons.notifications_outlined),
-                            tooltip: 'Notifications',
+                            onPressed: _loadDogs,
+                            icon: const Icon(Icons.refresh_rounded),
+                            tooltip: 'Refresh listings',
                           ),
                         ],
                       ),
@@ -181,42 +213,6 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       ),
                       const SizedBox(height: 18),
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(20),
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [scheme.secondary, scheme.secondary.withValues(alpha: 0.78)],
-                          ),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  const Text(
-                                    'Adopt, Don\'t Shop',
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    '${_dogs.length} rescued dogs are ready for a home.',
-                                    style: const TextStyle(color: Colors.white70, fontSize: 13),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const Icon(Icons.volunteer_activism_rounded, color: Colors.white, size: 40),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 20),
                       Text(
                         'Available Dogs (${filtered.length})',
                         style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
@@ -226,11 +222,39 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
               ),
-              if (filtered.isEmpty)
+              if (_isLoading)
+                const SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Center(child: CircularProgressIndicator()),
+                )
+              else if (_loadError != null)
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.error_outline_rounded, size: 48, color: scheme.error),
+                        const SizedBox(height: 10),
+                        Text(_loadError!),
+                        const SizedBox(height: 12),
+                        FilledButton(onPressed: _loadDogs, child: const Text('Retry')),
+                      ],
+                    ),
+                  ),
+                )
+              else if (filtered.isEmpty)
                 const SliverFillRemaining(
                   hasScrollBody: false,
                   child: Center(
-                    child: Text('No dogs match your search yet.'),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.pets_outlined, size: 48, color: Colors.black38),
+                        SizedBox(height: 10),
+                        Text('No dogs match your search yet.'),
+                      ],
+                    ),
                   ),
                 )
               else

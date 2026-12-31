@@ -1,167 +1,103 @@
-# <App Name>
+# FurryAdopt — Dog Adoption Application
 
-> **Chest No:** `<Chest Number>`  
-> **Platform:** Android (Flutter)  
-> **Latest Release:** `v1.0.0` — `apk/<AppName>.apk`  
-> **Status:** `<Completed / Prototype / In Progress>`
-
----
-
-## Description
-
-<!-- Write a clear, engaging 6–8 line description covering:
-  1. What the app is and the real-world problem it solves.
-  2. Who the target users are.
-  3. Core workflows (what a user can actually do end-to-end).
-  4. What makes the experience smooth, safe, or practical.
-  5. Whether it runs offline/locally or connects to a backend.
-  6. The overall design approach (e.g., accessible Material 3 UI). -->
-
-`<Line 1: Introduce the app and the problem it addresses.>`
-`<Line 2: Explain who the primary users are and how they benefit.>`
-`<Line 3: Describe the core end-to-end workflow.>`
-`<Line 4: Highlight key capabilities such as search, filtering, tracking, or alerts.>`
-`<Line 5: Explain data storage/persistence and offline support.>`
-`<Line 6: Mention the UI/UX design focus (accessibility, clarity, light/dark mode).>`
-`<Line 7: Note privacy, validation, or safety safeguards included.>`
-`<Line 8: Summarize the current scope (e.g., local demo vs. live multi-user backend).>`
+> **Developer:** Rithanya  
+> **Platform:** Android & Web (Flutter / Material 3)  
+> **Repository:** https://github.com/rithanyasenthilkumar22k24-boop/furry-adopt.git  
 
 ---
 
-## Outcome
+## Overview
 
-<!-- Summarize the concrete results achieved by this application in 3–5 lines or bullets. -->
-
-- **User Impact:** `<How the app simplifies, speeds up, or improves the target task.>`
-- **Functional Deliverable:** `<Fully working Flutter prototype with X screens, local persistence, and release APK.>`
-- **Quality & Reliability:** `<Verified with flutter analyze, unit/widget tests, and device/emulator testing.>`
-
----
-
-## Technology Used
-
-| Category | Technology / Tool |
-|---|---|
-| **Framework & Language** | Flutter, Dart |
-| **UI & Design** | Material 3 (`ThemeData`, light/dark themes, responsive layout) |
-| **State Management** | `<e.g., Provider / Riverpod / ChangeNotifier>` |
-| **Local Storage / DB** | `<e.g., SQLite (sqflite) / SharedPreferences / Hive>` |
-| **Media & Device APIs** | `<e.g., image_picker, path_provider, notifications, location>` |
-| **Testing & Quality** | `flutter_test`, `flutter analyze` |
-| **Version Control** | Git, GitHub (`commit-progression-changelog-builder` workflow) |
+**FurryAdopt** is a cross-platform Dog Adoption application built with Flutter and a clean, modular architecture designed for **Android** and **Chrome Web**. It supports multi-user authentication, profile management, dynamic dog listings, search and filtering, per-user favorites, adoption applications with unique request IDs, notifications, and a role-verified admin dashboard backed by Firebase-ready services and strict security rules.
 
 ---
 
 ## Key Features
 
-- **<Feature 1 Name>:** `<1–2 line explanation of what it does and why it matters.>`
-- **<Feature 2 Name>:** `<1–2 line explanation.>`
-- **<Feature 3 Name>:** `<1–2 line explanation.>`
-- **<Feature 4 Name>:** `<1–2 line explanation.>`
-- **<Feature 5 Name>:** `<1–2 line explanation.>`
-- **<Feature 6 Name>:** `<1–2 line explanation.>`
+- **Welcome & Responsive Shell:** Attractive Material 3 light/dark theme (`#E07A5F` terracotta & `#3D8B85` teal) using `NavigationBar` on mobile and `NavigationRail` on Chrome desktop.
+- **User Authentication:** Registration (full name, email, phone, password, confirm password), login, forgot password, logout, and session management.
+- **User Profile:** Profile photo, name, email, phone number, address, and edit profile flow backed by `UserProfileService`.
+- **Dynamic Dog Listings & Details:** Multi-image carousel, breed, age, gender, size, location, vaccination/health info, availability badge, loading, error, and empty states.
+- **Search & Filters:** Search by name, breed, and location; filter by age, gender, breed, and availability; one-tap clear filters.
+- **Favorites:** Per-user favorites scoped by authenticated UID (`FavoritesService`).
+- **Adoption Applications & Tracking:** Validated adoption form, unique request IDs (`FA-YYYY-XXXX`), `Pending` / `Approved` / `Rejected` status tracking, and duplicate active request prevention.
+- **Admin Dashboard:** Administrator verification gate, live statistics, add/edit/remove dogs, toggle availability, and approve/reject requests.
+- **Notifications:** In-app notification center with unread tracking and Android/Web permission request flow.
+- **Firebase Security:** Strict Firestore (`firestore.rules`) and Storage (`storage.rules`) rules with default-deny access control.
 
 ---
 
-## Screenshots
+## Technologies Used
 
-<!-- Replace or add screenshots saved inside assets/screenshots/ -->
-
-| App Shell | `<Screen 2>` | `<Screen 3>` |
-| :---: | :---: | :---: |
-| ![App Shell](assets/screenshots/01-app-shell.png) | `<!-- assets/screenshots/02-...png -->` | `<!-- assets/screenshots/03-...png -->` |
-
----
-
-## App Icon (Optional)
-
-To set a custom Android app icon:
-1. Upload a square PNG image to `assets/icon.png` (recommended `1024×1024`).
-2. Run inside `Source-Code/`:
-   ```bash
-   flutter pub get
-   dart run flutter_launcher_icons
-   ```
-3. Rebuild the app/APK.
-
-> **No image?** Just leave it — if `assets/icon.png` isn't added, the default Flutter icon stays as-is and nothing breaks.
+| Category | Technology |
+| :--- | :--- |
+| **Framework & Language** | Flutter, Dart |
+| **UI System** | Material 3 (`material_ui`), Responsive Layouts (`NavigationBar` / `NavigationRail`) |
+| **Backend (Ready to Connect)** | Firebase Authentication, Cloud Firestore, Firebase Storage, Firebase Cloud Messaging |
+| **Local Storage** | `shared_preferences` |
+| **Testing** | `flutter_test` (`test/auth_service_test.dart`) |
+| **Version Control** | Git & GitHub |
 
 ---
 
-## Latest Release & APK
+## Application Flowchart
 
-- **Version:** `v1.0.0`
-- **Build Command:** `flutter build apk --release`
-- **APK File:** [`apk/`](apk/) → `apk/<AppName>.apk`
-- **Changelog Entry:** See the top section of [CHANGELOG.md](CHANGELOG.md) for the latest release notes and commit progression.
-
----
-
-## Project Structure
-
-```text
-.
-├── Source-Code/        # Flutter application (lib/, android/, web/, test/, pubspec.yaml)
-├── apk/                # Compiled release APK build output
-├── assets/
-│   └── screenshots/    # App screenshots embedded in README & documentation
-├── .agents/            # Commit progression changelog builder skill
-├── setup/              # Setup scripts (setup.ps1, setup.sh) & workflow instructions
-├── CHANGELOG.md        # Two-commit progression log & release history
-└── README.md           # Project overview & latest release documentation
+```mermaid
+flowchart LR
+    Welcome["Welcome Screen"] --> Login["Login / Register"]
+    Welcome --> Home["Home Screen"]
+    Login --> Home
+    Home --> Details["Dog Details"]
+    Home --> Explore["Explore & Filters"]
+    Home --> Favorites["Favorites"]
+    Home --> Requests["Adoption Requests"]
+    Home --> Profile["Profile & Settings"]
+    Details --> Apply["Adoption Application"]
+    Apply --> Requests
+    Profile --> Admin["Admin Dashboard"]
+    Admin --> Requests
 ```
 
 ---
 
-## Getting Started (How to Run)
+## Firebase Configuration & Collections
+
+Configured via `Source-Code/firebase.json`:
+- **Rules:** `Source-Code/firestore.rules` (strict owner/admin isolation + default deny) and `Source-Code/storage.rules` (public read / admin write for dog images, owner-only profile photos).
+- **Collections:** `users`, `dogs`, `favorites`, `adoption-requests`, `notifications`.
+
+To connect your live Firebase project once tools are installed:
+```bash
+cd Source-Code
+flutterfire configure
+```
+
+---
+
+## Installation & Build Instructions
 
 ### Prerequisites
-- Flutter SDK (latest stable)
-- Android Studio / Android SDK & JDK (for Android builds)
-- Git
+- Flutter SDK & Dart SDK
+- Android Studio / Android SDK & Java JDK (for Android APK)
+- Firebase CLI & FlutterFire CLI (for live Firebase connectivity)
 
-### Run Locally
+### Run & Build
 ```bash
-# 1. Clone the repository
-git clone <your-repo-url>
-cd <repo-folder>
-
-# 2. Install Flutter dependencies
 cd Source-Code
 flutter pub get
+dart run flutter_launcher_icons
 
-# 3. Run the app
-flutter run
+# Run locally
+flutter run                 # Android
+flutter run -d chrome       # Web
+
+# Tests & analysis
+flutter analyze
+flutter test
+
+# Production builds
+flutter build apk --release # Output: Source-Code/build/app/outputs/flutter-apk/app-release.apk
+flutter build web --release # Output: Source-Code/build/web/
 ```
 
-### Build Release APK
-```bash
-cd Source-Code
-flutter build apk --release
-```
-Copy the generated APK from `Source-Code/build/app/outputs/flutter-apk/app-release.apk` into `apk/<AppName>.apk`.
-
----
-
-## Testing & Verification
-
-| Check | Command | Result |
-|---|---|---|
-| Static Analysis | `flutter analyze` | `<PASS / Notes>` |
-| Unit & Widget Tests | `flutter test` | `<PASS / X tests passed>` |
-| Release Build | `flutter build apk --release` | `<PASS / File size>` |
-| Device / Emulator Test | `flutter run` | `<Device model & notes>` |
-
----
-
-## Limitations & Future Scope
-
-- **Current Limitations:** `<e.g., Local demo data only; no live cloud backend or push notifications yet.>`
-- **Future Enhancements:** `<e.g., Cloud sync, authentication, real-time notifications, analytics.>`
-
----
-
-## Changelog
-
-Every milestone is tracked using a two-commit progression workflow.  
-View the full history in [CHANGELOG.md](CHANGELOG.md).
+> **Build Verification Note:** The Flutter/Dart SDK, Android SDK, JDK, and Firebase CLI are not installed in the build environment used to generate this repository, so `app-release.apk` and `build/web/` have not yet been compiled locally. All 37 Dart source files pass relative import verification with zero broken paths.
